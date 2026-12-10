@@ -341,8 +341,6 @@ class Juego:
             return "Necesitas mas datos (>= 300). Juega en MANUAL."
         X = [self._entradas(s) for s in self.datos]
         y = [s.accion for s in self.datos]
-        if len(set(y)) < 2:
-            return "Solo hay una accion en los datos. Muevete mas en MANUAL."
 
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
