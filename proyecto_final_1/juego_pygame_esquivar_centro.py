@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass
 from typing import List, Optional, Tuple
 
 import pygame
+from sklearn.metrics import accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
@@ -337,8 +338,8 @@ class Juego:
         return [float(d[n]) for n in ENTRADAS]
 
     def entrenar_modelo(self) -> str:
-        if len(self.datos) < 300:
-            return "Necesitas mas datos (>= 300). Juega en MANUAL."
+        if len(self.datos) < 80:
+            return "Necesitas mas datos (>= 80). Juega en MANUAL."
         X = [self._entradas(s) for s in self.datos]
         y = [s.accion for s in self.datos]
 
@@ -351,7 +352,6 @@ class Juego:
             self.scaler = None
             clf = DecisionTreeClassifier(max_depth=12, min_samples_leaf=3, random_state=42)
             clf.fit(X_train, y_train)
-            acc = clf.score(X_test, y_test)
         else:
             # La red si necesita los datos escalados
             self.scaler = StandardScaler()
@@ -365,7 +365,13 @@ class Juego:
                 random_state=42,
             )
             clf.fit(X_train, y_train)
-            acc = clf.score(X_test, y_test)
+
+        # Reporte en consola con los datos de prueba
+        y_predict = clf.predict(X_test)
+        acc = accuracy_score(y_test, y_predict)
+        print(f"\n== {TIPO_NOMBRES[self.tipo_modelo]} ==")
+        print("Accuracy:", acc)
+        print("\nReporte de Clasificacion:\n", classification_report(y_test, y_predict, zero_division=0))
 
         self.modelo = clf
         self.modelo_entrenado = True
