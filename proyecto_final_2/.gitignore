@@ -1,4 +1,3 @@
-# Los videos, el dataset y el modelo entrenado pesan mucho, se quedan en local
+# Los videos y el modelo entrenado se quedan en local
 videos/
-dataset/
 *.h5
