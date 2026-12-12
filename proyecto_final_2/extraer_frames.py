@@ -18,7 +18,9 @@ CADA_N = 1            # guarda 1 de cada N cuadros (1 = todos, como videoimg.cpp
 MINIMO = 5000         # imagenes minimas por desastre
 EXTENSIONES = (".mp4", ".avi", ".mov", ".mkv", ".webm")
 
-base = os.path.dirname(os.path.abspath(__file__))
+# OpenCV no guarda en rutas con acentos, por eso se usan rutas relativas a esta carpeta
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+base = "."
 
 for clase in CLASES:
     carpeta_videos = os.path.join(base, "videos", clase)
