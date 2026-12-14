@@ -130,6 +130,7 @@ ENTRADAS = FEATURE_NAMES[:12]
 TIPO_ARBOL = "arbol"
 TIPO_MLP = "mlp"
 TIPO_NOMBRES = {TIPO_ARBOL: "Arbol de decision", TIPO_MLP: "Red neuronal multicapa"}
+UMBRAL_QUIETO = 0.70
 
 
 @dataclass
@@ -185,6 +186,7 @@ class Juego:
         # Hueco para el modelo: los alumnos lo conectan
         self.modelo = None
         self.modelo_entrenado = False
+        self.forzar_quieto = False
         self.tipo_modelo = TIPO_ARBOL
         self.scaler: Optional[StandardScaler] = None
 
@@ -340,9 +342,22 @@ class Juego:
     def entrenar_modelo(self) -> str:
         if len(self.datos) < 80:
             return "Necesitas mas datos (>= 80). Juega en MANUAL."
+
+        # Utilizar todas las muestras del dataset
         X = [self._entradas(s) for s in self.datos]
         y = [s.accion for s in self.datos]
 
+        # Calcular la proporción de la acción quieto
+        n_quieto = sum(
+            1 for s in self.datos
+            if s.accion == ACCION_QUIETO
+        )
+        prop_quieto = n_quieto / len(self.datos)
+
+        # Activar prioridad de quieto para cualquier modelo
+        self.forzar_quieto = prop_quieto > UMBRAL_QUIETO
+
+        # Dividir los datos: 80% entrenamiento y 20% prueba
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
         )
@@ -366,7 +381,6 @@ class Juego:
             )
             clf.fit(X_train, y_train)
 
-        # Reporte en consola con los datos de prueba
         y_predict = clf.predict(X_test)
         acc = accuracy_score(y_test, y_predict)
         print(f"\n== {TIPO_NOMBRES[self.tipo_modelo]} ==")
@@ -384,6 +398,8 @@ class Juego:
         """
         if not self.modelo_entrenado or self.modelo is None:
             return 0, 0
+        if self.forzar_quieto:
+            return 0, 0
         X = [self._entradas(self.construir_sample(0, 0))]
         if self.scaler is not None:
             X = self.scaler.transform(X)
@@ -394,6 +410,7 @@ class Juego:
         self.tipo_modelo = tipo
         self.modelo = None
         self.modelo_entrenado = False
+        self.forzar_quieto = False
         self.scaler = None
         return f"Modelo seleccionado: {TIPO_NOMBRES[tipo]} (presiona T para entrenar)"
 
@@ -453,6 +470,7 @@ class Juego:
                         self.datos.clear()
                         self.modelo = None
                         self.modelo_entrenado = False
+                        self.forzar_quieto = False
                         self.colisiones = 0
                         self._reset()
                         esperando = False

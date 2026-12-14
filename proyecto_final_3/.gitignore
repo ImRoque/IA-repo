@@ -1,3 +1,5 @@
 # Las fotos de los rostros y el modelo entrenado se quedan solo en local
 dataset/*/*.jpg
 *.h5
+
+fotos_anteriores/
